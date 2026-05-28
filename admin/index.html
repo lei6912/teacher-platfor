@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>後台管理｜講師人才庫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=ZCOOL+XiaoWei&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --soil:#2c1f0e;--bark:#4a3219;--moss:#3a5a3a;--moss-l:#5c8a5c;
+  --moss-pale:#ddeedd;--bamboo:#8b7355;--sand:#f5efe4;--parchment:#fdf9f2;
+  --gold:#c9913a;--gold-pale:#f7e9d0;--rust:#9b3a24;--border:#d9cfc0;
+  --sidebar-w:230px;--green:#27ae60;--red:#c0392b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--sand);color:var(--soil);min-height:100vh;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E")}
+
+/* ── LOGIN ── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--soil);position:relative;overflow:hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 80%,rgba(58,90,58,.25) 0%,transparent 60%),
+    radial-gradient(ellipse at 80% 20%,rgba(201,145,58,.12) 0%,transparent 50%)}
+#login-screen::before{content:'';position:absolute;bottom:0;left:0;right:0;height:180px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180'%3E%3Cpath d='M0,120 L100,60 L250,100 L400,20 L550,80 L700,30 L850,90 L1000,40 L1150,75 L1200,55 L1200,180 L0,180Z' fill='rgba(58,90,58,.15)'/%3E%3Cpath d='M0,150 L150,100 L300,130 L480,70 L650,120 L800,80 L960,115 L1100,85 L1200,105 L1200,180 L0,180Z' fill='rgba(201,145,58,.08)'/%3E%3C/svg%3E") no-repeat bottom;
+  background-size:cover;pointer-events:none}
+.login-card{background:var(--parchment);border-radius:8px;width:100%;max-width:400px;
+  box-shadow:0 24px 64px rgba(0,0,0,.35);overflow:hidden;position:relative;animation:fadeUp .5s ease}
+.login-card::before{content:'';display:block;height:5px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 50px,transparent 50px,transparent 52px,var(--gold) 52px,var(--gold) 100px,transparent 100px,transparent 104px)}
+.login-top{background:var(--soil);color:var(--parchment);padding:2rem 2rem 1.75rem;text-align:center}
+.login-seal{width:56px;height:56px;background:var(--moss);border-radius:6px;display:flex;
+  align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;
+  box-shadow:3px 3px 0 var(--bark);position:relative}
+.login-seal::after{content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.2);border-radius:3px}
+.login-top h1{font-family:'Noto Serif TC',serif;font-size:1.3rem;font-weight:700;
+  letter-spacing:.06em;line-height:1.4}
+.login-top p{font-size:.75rem;color:rgba(253,249,242,.55);margin-top:.3rem;letter-spacing:.1em}
+.login-form{padding:1.75rem 2rem 2rem}
+.alert-box{padding:.7rem .9rem;border-radius:4px;font-size:.83rem;margin-bottom:1rem;display:none}
+.alert-box.show{display:block}
+.alert-box.err{background:#fde8e8;color:var(--rust);border-left:3px solid var(--rust)}
+
+/* ── FORMS ── */
+.fg{margin-bottom:1.1rem}
+.fg label{display:block;font-size:.78rem;font-weight:600;color:var(--bark);
+  margin-bottom:.35rem;letter-spacing:.04em}
+.fg input,.fg select,.fg textarea{width:100%;padding:.65rem .9rem;border:1.5px solid var(--border);
+  border-radius:4px;font-family:inherit;font-size:.88rem;background:var(--sand);
+  color:var(--soil);outline:none;transition:border-color .2s,box-shadow .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--moss);
+  box-shadow:0 0 0 3px rgba(58,90,58,.1);background:#fff}
+.fg textarea{resize:vertical;min-height:80px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+  padding:.65rem 1.4rem;border-radius:4px;border:none;font-family:inherit;font-size:.88rem;
+  font-weight:600;cursor:pointer;transition:all .18s;letter-spacing:.03em;text-decoration:none}
+.btn-primary{background:var(--moss);color:#fff;box-shadow:2px 2px 0 var(--bark)}
+.btn-primary:hover{background:var(--moss-l);transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--bark)}
+.btn-ghost{background:transparent;color:var(--bark);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--sand);border-color:var(--bamboo)}
+.btn-danger{background:transparent;color:var(--rust);border:1.5px solid var(--rust)}
+.btn-danger:hover{background:var(--rust);color:#fff}
+.btn-sm{padding:.35rem .7rem;font-size:.76rem}
+.btn-full{width:100%}
+
+/* ── LAYOUT ── */
+#admin-screen{display:none}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+.sidebar{background:var(--soil);color:rgba(253,249,242,.7);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-brand{padding:1.5rem 1.25rem 1.25rem;border-bottom:1px solid rgba(253,249,242,.1);position:relative}
+.sb-brand::before{content:'';display:block;height:3px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 30px,transparent 30px,transparent 33px);
+  position:absolute;top:0;left:0;right:0}
+.sb-seal{width:40px;height:40px;background:var(--moss);border-radius:4px;display:flex;
+  align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.75rem;
+  box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.sb-brand h2{font-family:'ZCOOL XiaoWei',serif;font-size:.92rem;color:#fff;line-height:1.5;letter-spacing:.06em}
+.sb-brand p{font-size:.68rem;margin-top:.2rem;letter-spacing:.08em}
+.sb-nav{padding:1rem .6rem;flex:1}
+.nav-btn{display:flex;align-items:center;gap:.55rem;width:100%;padding:.6rem .75rem;
+  border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:.83rem;
+  font-weight:500;color:rgba(253,249,242,.65);border-radius:4px;transition:all .15s;
+  text-align:left;margin-bottom:.15rem;letter-spacing:.04em}
+.nav-btn:hover{background:rgba(253,249,242,.08);color:#fff}
+.nav-btn.active{background:var(--moss);color:#fff;box-shadow:inset 2px 0 0 var(--gold)}
+.sb-footer{padding:1.1rem 1.25rem;border-top:1px solid rgba(253,249,242,.1)}
+.sb-user{font-size:.73rem;word-break:break-all;margin-bottom:.6rem}
+.topbar{background:var(--parchment);border-bottom:1px solid var(--border);padding:1rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 1px 4px rgba(44,31,14,.06);position:sticky;top:0;z-index:10}
+.topbar-title{font-family:'Noto Serif TC',serif;font-size:1.1rem;font-weight:700;
+  letter-spacing:.06em;color:var(--soil)}
+.content{padding:2rem}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--parchment);border:1px solid var(--border);border-radius:6px;
+  padding:1.2rem;box-shadow:0 2px 8px rgba(44,31,14,.06);position:relative;
+  overflow:hidden;animation:fadeUp .4s ease both}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--moss)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.rust::before{background:var(--rust)}
+.sc-label{font-size:.72rem;font-weight:700;letter-spacing:.1em;color:var(--bamboo);
+  margin-bottom:.5rem;font-family:'ZCOOL XiaoWei',serif}
+.sc-value{font-family:'Noto Serif TC',serif;font-size:2.2rem;font-weight:900;color:var(--soil);line-height:1}
+.sc-sub{font-size:.73rem;color:var(--bamboo);margin-top:.3rem}
+
+/* ── DATA TABLE ── */
+.data-panel{background:var(--parchment);border:1px solid var(--border);border-radius:6px;
+  box-shadow:0 2px 8px rgba(44,31,14,.06);overflow:hidden;animation:fadeUp .4s .15s ease both}
+.data-panel-head{padding:.9rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:var(--sand)}
+.data-panel-head input{flex:1;min-width:200px;padding:.5rem .8rem;
+  border:1.5px solid var(--border);border-radius:4px;font-family:inherit;
+  font-size:.83rem;background:#fff;outline:none;color:var(--soil)}
+.data-panel-head input:focus{border-color:var(--moss)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+thead th{padding:.7rem 1rem;background:var(--sand);border-bottom:2px solid var(--border);
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--bamboo);
+  text-align:left;white-space:nowrap}
+tbody td{padding:.8rem 1rem;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#faf7f0}
+.td-actions{display:flex;gap:.4rem}
+.t-city{background:var(--moss-pale);color:var(--moss);border:1px solid #b5d4b5;
+  padding:.12rem .45rem;border-radius:2px;font-size:.72rem;font-weight:600}
+.t-spec{background:var(--gold-pale);color:#7a4d0e;border:1px solid #e8c97a;
+  padding:.1rem .4rem;border-radius:2px;font-size:.68rem;display:inline-block;margin:1px}
+.empty-td{text-align:center;color:var(--bamboo);padding:3rem!important;font-size:.85rem}
+
+/* 縣市分布 */
+.city-bar-row{display:grid;grid-template-columns:64px 1fr 32px;align-items:center;gap:.6rem;margin-bottom:.45rem}
+.city-bar-row .lbl{font-size:.78rem;font-weight:600}
+.city-bar-wrap{background:var(--sand);border-radius:3px;height:7px;overflow:hidden}
+.city-bar-fill{height:100%;background:linear-gradient(90deg,var(--moss),var(--moss-l));border-radius:3px;transition:width .7s ease}
+.city-bar-num{font-size:.75rem;font-weight:700;color:var(--moss);text-align:right}
+
+/* ══════════════════════
+   頭像上傳元件
+══════════════════════ */
+/* 表格中的小頭像 */
+.tbl-avatar{
+  width:40px;height:40px;border-radius:50%;
+  object-fit:cover;border:2px solid var(--border);
+  background:var(--moss-pale);
+  display:block;
+}
+.tbl-avatar-init{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif TC',serif;font-size:1rem;font-weight:700;
+  color:#fff;background:var(--moss);border:2px solid var(--border);
+  flex-shrink:0;
+}
+
+/* 上傳區塊（Modal 內） */
+.avatar-upload-area{
+  display:flex;flex-direction:column;align-items:center;gap:.75rem;
+  padding:1rem;border:2px dashed var(--border);border-radius:6px;
+  background:var(--sand);cursor:pointer;transition:border-color .2s,background .2s;
+  position:relative;
+}
+.avatar-upload-area:hover{border-color:var(--moss);background:#f0f6f0}
+.avatar-upload-area input[type=file]{
+  position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;
+}
+/* 預覽圓圈 */
+.avatar-preview{
+  width:96px;height:96px;border-radius:50%;overflow:hidden;
+  border:3px solid var(--parchment);
+  box-shadow:0 2px 10px rgba(44,31,14,.18),0 0 0 2px var(--border);
+  background:linear-gradient(135deg,var(--moss-pale),var(--gold-pale));
+  flex-shrink:0;position:relative;
+}
+.avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar-preview .av-init{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif TC',serif;font-size:2.2rem;font-weight:900;color:var(--moss);
+}
+.avatar-upload-hint{font-size:.78rem;color:var(--bamboo);text-align:center;line-height:1.5}
+.avatar-upload-hint strong{color:var(--moss);font-weight:600}
+.upload-progress{display:none;width:100%;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.upload-progress .bar{height:100%;background:var(--moss);width:0;transition:width .3s ease;border-radius:2px}
+.upload-status{font-size:.75rem;display:none}
+.upload-status.ok {color:var(--green)}
+.upload-status.err{color:var(--rust)}
+/* 刪除頭像按鈕 */
+.remove-avatar-btn{
+  display:none;
+  position:absolute;top:-4px;right:-4px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--rust);color:#fff;border:none;cursor:pointer;
+  font-size:.7rem;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:1;
+}
+.remove-avatar-btn.visible{display:flex}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(44,31,14,.55);
+  backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;
+  z-index:900;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--parchment);border-radius:8px;width:100%;max-width:620px;
+  max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.25);
+  animation:fadeUp .22s ease;position:relative}
+.modal::before{content:'';display:block;height:4px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 40px,transparent 40px,transparent 43px)}
+.modal-head{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-family:'Noto Serif TC',serif;font-size:1.05rem;font-weight:700;letter-spacing:.05em}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--bamboo);font-size:1.15rem;
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  border-radius:4px;transition:background .15s}
+.modal-close:hover{background:var(--sand);color:var(--soil)}
+.modal-body{padding:1.5rem}
+.modal-foot{padding:1rem 1.5rem;border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:.65rem}
+
+/* ── CONFIRM ── */
+/* (reuse .overlay + .modal) */
+
+/* ── TOAST ── */
+.toasts{position:fixed;top:1.25rem;right:1.25rem;z-index:9999;
+  display:flex;flex-direction:column;gap:.5rem}
+.toast{padding:.7rem 1.1rem;border-radius:4px;font-size:.83rem;font-weight:500;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards;
+  max-width:280px;border-left:3px solid rgba(255,255,255,.4)}
+.toast.ok {background:var(--moss);color:#fff}
+.toast.err{background:var(--rust);color:#fff}
+@keyframes toastIn {from{opacity:0;transform:translateX(16px)}}
+@keyframes toastOut{to  {opacity:0;transform:translateX(16px)}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){.layout{grid-template-columns:1fr}.sidebar{display:none}.fg-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-seal">🎓</div>
+      <h1>講師人才庫<br>後台管理系統</h1>
+      <p>綜合活動學習領域</p>
+    </div>
+    <div class="login-form">
+      <div class="alert-box err" id="login-err"></div>
+      <div class="fg"><label>管理員 Email</label>
+        <input type="email" id="l-email" placeholder="admin@example.com" autocomplete="email"></div>
+      <div class="fg"><label>密碼</label>
+        <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-full" id="login-btn" style="margin-top:.25rem">🔑 登入管理後台</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="admin-screen">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-seal">🎓</div>
+        <h2>講師人才庫<br>後台管理</h2>
+        <p>綜合活動領域</p>
+      </div>
+      <nav class="sb-nav">
+        <button class="nav-btn active" onclick="showPage('dashboard')">📊 &ensp;儀表板</button>
+        <button class="nav-btn" onclick="showPage('instructors')">👥 &ensp;講師管理</button>
+        <button class="nav-btn" onclick="window.open('../index.html','_blank')">🌐 &ensp;前台預覽</button>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user" id="sb-email">—</div>
+        <button class="btn btn-ghost btn-sm btn-full" onclick="doLogout()">🚪 登出</button>
+      </div>
+    </aside>
+
+    <div>
+      <div class="topbar">
+        <span class="topbar-title" id="page-title">儀表板</span>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="content" id="page-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card" style="animation-delay:.05s">
+            <div class="sc-label">📋 講師總數</div>
+            <div class="sc-value" id="s-total">0</div>
+            <div class="sc-sub">位已登錄講師</div>
+          </div>
+          <div class="stat-card gold" style="animation-delay:.1s">
+            <div class="sc-label">🗺️ 涵蓋縣市</div>
+            <div class="sc-value" id="s-cities">0</div>
+            <div class="sc-sub">個縣市地區</div>
+          </div>
+          <div class="stat-card rust" style="animation-delay:.15s">
+            <div class="sc-label">🌱 本月新增</div>
+            <div class="sc-value" id="s-month">0</div>
+            <div class="sc-sub">位新講師</div>
+          </div>
+        </div>
+        <div class="data-panel">
+          <div class="data-panel-head" style="gap:.5rem">
+            <span style="font-family:'ZCOOL XiaoWei',serif;font-size:.92rem;letter-spacing:.08em;color:var(--bark)">📍 各縣市講師分布</span>
+          </div>
+          <div style="padding:1.25rem" id="city-dist"><p style="color:var(--bamboo);font-size:.82rem">載入中…</p></div>
+        </div>
+      </div>
+
+      <!-- INSTRUCTORS -->
+      <div class="content" id="page-instructors" style="display:none">
+        <div class="data-panel">
+          <div class="data-panel-head">
+            <input type="text" id="tbl-search" placeholder="🔍 搜尋姓名、縣市、專長…">
+            <button class="btn btn-primary btn-sm" onclick="openModal()">➕ 新增講師</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>頭像</th>
+                  <th>姓名 / 職稱</th>
+                  <th>縣市</th>
+                  <th>服務機構</th>
+                  <th>專長領域</th>
+                  <th>聯絡方式</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body"><tr><td class="empty-td" colspan="7">載入中…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: 新增/編輯 ═══ -->
+<div class="overlay" id="form-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">新增講師</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-id">
+      <input type="hidden" id="f-avatar-url">
+
+      <!-- 頭像上傳 -->
+      <div class="fg">
+        <label>講師頭像</label>
+        <div class="avatar-upload-area" id="upload-area">
+          <input type="file" id="avatar-file" accept="image/*">
+          <!-- 預覽 -->
+          <div class="avatar-preview" id="avatar-preview">
+            <div class="av-init" id="av-init-txt">？</div>
+            <img id="av-img" src="" alt="" style="display:none">
+            <button type="button" class="remove-avatar-btn" id="remove-av-btn" onclick="removeAvatar(event)">✕</button>
+          </div>
+          <div class="avatar-upload-hint">
+            <strong>點擊或拖曳</strong>上傳頭像<br>
+            支援 JPG、PNG、WEBP（最大 2MB）
+          </div>
+          <!-- 進度條 -->
+          <div class="upload-progress" id="upload-prog"><div class="bar" id="upload-bar"></div></div>
+          <div class="upload-status" id="upload-status"></div>
+        </div>
+      </div>
+
+      <div class="fg-row">
+        <div class="fg"><label>姓名 *</label><input id="f-name" placeholder="王小明" oninput="updateAvatarInitial()"></div>
+        <div class="fg">
+          <label>縣市 *</label>
+          <select id="f-city">
+            <option value="">請選擇縣市</option>
+            <option>台北市</option><option>新北市</option><option>基隆市</option>
+            <option>桃園市</option><option>新竹市</option><option>新竹縣</option>
+            <option>苗栗縣</option><option>台中市</option><option>彰化縣</option>
+            <option>南投縣</option><option>雲林縣</option><option>嘉義市</option>
+            <option>嘉義縣</option><option>台南市</option><option>高雄市</option>
+            <option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option>
+            <option>台東縣</option><option>澎湖縣</option><option>金門縣</option>
+            <option>連江縣</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>職稱 / 身份</label><input id="f-title" placeholder="教授 / 講師"></div>
+        <div class="fg"><label>服務機構</label><input id="f-org" placeholder="國立○○大學"></div>
+      </div>
+      <div class="fg"><label>專長領域（逗號分隔）</label><input id="f-spec" placeholder="童軍教育, 戶外活動, 領導力培訓"></div>
+      <div class="fg-row">
+        <div class="fg"><label>聯絡 Email</label><input type="email" id="f-email" placeholder="email@example.com"></div>
+        <div class="fg"><label>聯絡電話</label><input type="tel" id="f-phone" placeholder="0912-345-678"></div>
+      </div>
+      <div class="fg"><label>個人網站</label><input type="url" id="f-web" placeholder="https://..."></div>
+      <div class="fg"><label>備註說明</label><textarea id="f-note" placeholder="其他說明、授課經歷…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="save-btn" onclick="saveInstructor()">💾 儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CONFIRM DELETE ═══ -->
+<div class="overlay" id="del-overlay">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <h3>確認刪除</h3>
+      <button class="modal-close" onclick="closeDel()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>確定要刪除 <strong id="del-name" style="color:var(--rust)"></strong> 的講師資料？</p>
+      <p style="font-size:.8rem;color:var(--bamboo);margin-top:.5rem">頭像圖片與所有資料將一併刪除，此操作無法復原。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeDel()">取消</button>
+      <button class="btn btn-danger" onclick="doDelete()">🗑 確認刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (含 Storage) -->
+<script type="module">
+import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, push, set, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getStorage, ref as sRef, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+// ⚠️ 請替換成你自己的 Firebase 設定
+const firebaseConfig = {
+  apiKey: "AIzaSyBGuICo0nr1NgEAPjnVv33KTFoOvSfNVeQ",
+  authDomain: "teacher-platfor.firebaseapp.com",
+  databaseURL: "https://teacher-platfor-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "teacher-platfor",
+  storageBucket: "teacher-platfor.firebasestorage.app",
+  messagingSenderId: "580075361935",
+  appId: "1:580075361935:web:1933484bf46dacb04382fa"
+};
+
+const app     = initializeApp(firebaseConfig);
+const db      = getDatabase(app);
+const auth    = getAuth(app);
+const storage = getStorage(app);
+
+let allData    = [];
+let delId      = null;
+let delAvatar  = null;
+let tblQ       = '';
+let uploadFile = null;  // 待上傳的 File 物件
+
+/* ══════════════ AUTH ══════════════ */
+window.doLogout = () => signOut(auth);
+
+document.getElementById('login-btn').onclick = async () => {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.classList.remove('show');
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    const msgs = {
+      'auth/invalid-credential': '帳號或密碼不正確',
+      'auth/too-many-requests':  '嘗試次數過多，請稍後再試',
+      'auth/invalid-email':      '電子郵件格式錯誤',
+    };
+    errEl.textContent = msgs[e.code] || '登入失敗，請再試一次';
+    errEl.classList.add('show');
+  }
+};
+document.getElementById('l-pass').onkeydown = e => {
+  if(e.key==='Enter') document.getElementById('login-btn').click();
+};
+
+onAuthStateChanged(auth, user => {
+  if(user) {
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-screen').style.display='block';
+    document.getElementById('sb-email').textContent = user.email;
+    loadData();
+  } else {
+    document.getElementById('login-screen').style.display='flex';
+    document.getElementById('admin-screen').style.display='none';
+  }
+});
+
+/* ══════════════ DATA ══════════════ */
+function loadData() {
+  onValue(ref(db,'instructors'), snap => {
+    const raw = snap.val();
+    allData = raw ? Object.entries(raw).map(([id,v])=>({id,...v})) : [];
+    renderTable(); renderDash();
+  });
+}
+
+function renderDash() {
+  document.getElementById('s-total').textContent = allData.length;
+  const cities = new Set(allData.map(i=>i.city).filter(Boolean));
+  document.getElementById('s-cities').textContent = cities.size;
+  const now = new Date();
+  document.getElementById('s-month').textContent = allData.filter(i=>{
+    if(!i.createdAt) return false;
+    const d=new Date(i.createdAt);
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  }).length;
+  const counts={};
+  allData.forEach(i=>{ if(i.city) counts[i.city]=(counts[i.city]||0)+1; });
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max=sorted[0]?.[1]||1;
+  document.getElementById('city-dist').innerHTML=sorted.length
+    ?sorted.map(([c,n])=>`
+        <div class="city-bar-row">
+          <span class="lbl">${c}</span>
+          <div class="city-bar-wrap"><div class="city-bar-fill" style="width:${(n/max*100).toFixed(1)}%"></div></div>
+          <span class="city-bar-num">${n}</span>
+        </div>`).join('')
+    :'<p style="color:var(--bamboo);font-size:.82rem">尚無資料</p>';
+}
+
+function renderTable() {
+  const q=tblQ.toLowerCase();
+  const rows=q?allData.filter(i=>
+    (i.name||'').toLowerCase().includes(q)||
+    (i.city||'').includes(q)||
+    (i.specialties||'').toLowerCase().includes(q)||
+    (i.organization||'').toLowerCase().includes(q)):allData;
+  const tbody=document.getElementById('tbl-body');
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td class="empty-td" colspan="7">${allData.length?'找不到結果':'尚無講師資料，請點擊「新增講師」'}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=rows.map(ins=>{
+    const specs=(ins.specialties||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+    const specHtml=specs.slice(0,3).map(s=>`<span class="t-spec">${s}</span>`).join('');
+    const contact=[
+      ins.email?`✉ ${ins.email}`:'',
+      ins.phone?`☎ ${ins.phone}`:'',
+    ].filter(Boolean).join('<br>');
+    const initial=(ins.name||'師')[0];
+
+    // 小頭像
+    const avatarHtml = ins.avatarUrl
+      ? `<img class="tbl-avatar" src="${ins.avatarUrl}" alt="${ins.name}" loading="lazy">`
+      : `<div class="tbl-avatar-init">${initial}</div>`;
+
+    return `
+      <tr>
+        <td>${avatarHtml}</td>
+        <td>
+          <strong style="font-family:'Noto Serif TC',serif">${ins.name||'—'}</strong>
+          ${ins.title?`<br><small style="color:var(--bamboo)">${ins.title}</small>`:''}
+        </td>
+        <td>${ins.city?`<span class="t-city">${ins.city}</span>`:'—'}</td>
+        <td style="font-size:.8rem;color:var(--bark)">${ins.organization||'—'}</td>
+        <td>${specHtml||'—'}</td>
+        <td style="font-size:.77rem;color:var(--bamboo);line-height:1.7">${contact||'—'}</td>
+        <td>
+          <div class="td-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editInstructor('${ins.id}')">✏️ 編輯</button>
+            <button class="btn btn-danger btn-sm" onclick="askDel('${ins.id}','${(ins.name||'').replace(/'/g,"\\'")}','${ins.avatarPath||''}')">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+document.getElementById('tbl-search').oninput=e=>{tblQ=e.target.value;renderTable();};
+
+/* ══════════════ AVATAR UPLOAD ══════════════ */
+window.updateAvatarInitial = () => {
+  const name = document.getElementById('f-name').value.trim();
+  if (!document.getElementById('av-img').style.display || document.getElementById('av-img').style.display==='none') {
+    document.getElementById('av-init-txt').textContent = name ? name[0] : '？';
+  }
+};
+
+// 拖曳支援
+const uploadArea = document.getElementById('upload-area');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor='var(--moss)'; });
+uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor=''; });
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault(); uploadArea.style.borderColor='';
+  const file = e.dataTransfer.files[0];
+  if(file) handleFileSelect(file);
+});
+
+document.getElementById('avatar-file').addEventListener('change', e => {
+  if(e.target.files[0]) handleFileSelect(e.target.files[0]);
+});
+
+function handleFileSelect(file) {
+  if(!file.type.startsWith('image/')) { toast('請選擇圖片檔案','err'); return; }
+  if(file.size > 2*1024*1024) { toast('圖片請勿超過 2MB','err'); return; }
+  uploadFile = file;
+  // 本地預覽
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('av-img').src = e.target.result;
+    document.getElementById('av-img').style.display = 'block';
+    document.getElementById('av-init-txt').style.display = 'none';
+    document.getElementById('remove-av-btn').classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+  setStatus('','');
+}
+
+window.removeAvatar = (e) => {
+  e.stopPropagation();
+  uploadFile = null;
+  document.getElementById('f-avatar-url').value = '';
+  document.getElementById('av-img').src='';
+  document.getElementById('av-img').style.display='none';
+  document.getElementById('av-init-txt').style.display='';
+  document.getElementById('remove-av-btn').classList.remove('visible');
+  document.getElementById('avatar-file').value='';
+  setStatus('','');
+};
+
+function setStatus(msg, type) {
+  const el = document.getElementById('upload-status');
+  el.textContent = msg;
+  el.className   = `upload-status ${type}`;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+// 實際上傳到 Firebase Storage，回傳 { url, path }
+async function uploadAvatar(file, instructorId) {
+  const ext  = file.name.split('.').pop();
+  const path = `avatars/${instructorId}.${ext}`;
+  const storageRef = sRef(storage, path);
+  const task = uploadBytesResumable(storageRef, file);
+
+  // 顯示進度條
+  const prog = document.getElementById('upload-prog');
+  const bar  = document.getElementById('upload-bar');
+  prog.style.display = 'block';
+
+  return new Promise((resolve, reject) => {
+    task.on('state_changed',
+      snap => { bar.style.width = (snap.bytesTransferred/snap.totalBytes*100).toFixed(1)+'%'; },
+      err  => { prog.style.display='none'; reject(err); },
+      async () => {
+        prog.style.display = 'none';
+        const url = await getDownloadURL(task.snapshot.ref);
+        resolve({ url, path });
+      }
+    );
+  });
+}
+
+/* ══════════════ MODAL ══════════════ */
+function resetForm() {
+  ['name','city','title','org','spec','email','phone','web','note'].forEach(f=>{
+    const el=document.getElementById('f-'+f); if(el) el.value='';
+  });
+  document.getElementById('f-id').value='';
+  document.getElementById('f-avatar-url').value='';
+  uploadFile = null;
+  document.getElementById('av-img').src='';
+  document.getElementById('av-img').style.display='none';
+  document.getElementById('av-init-txt').style.display='';
+  document.getElementById('av-init-txt').textContent='？';
+  document.getElementById('remove-av-btn').classList.remove('visible');
+  document.getElementById('avatar-file').value='';
+  document.getElementById('upload-prog').style.display='none';
+  document.getElementById('upload-bar').style.width='0';
+  setStatus('','');
+}
+
+window.openModal = () => {
+  document.getElementById('modal-title').textContent='新增講師';
+  resetForm();
+  document.getElementById('form-overlay').classList.add('open');
+};
+window.closeModal = () => { document.getElementById('form-overlay').classList.remove('open'); };
+
+window.editInstructor = id => {
+  const ins=allData.find(i=>i.id===id); if(!ins) return;
+  document.getElementById('modal-title').textContent='編輯講師';
+  resetForm();
+  document.getElementById('f-id').value=id;
+  document.getElementById('f-name').value=ins.name||'';
+  document.getElementById('f-city').value=ins.city||'';
+  document.getElementById('f-title').value=ins.title||'';
+  document.getElementById('f-org').value=ins.organization||'';
+  document.getElementById('f-spec').value=ins.specialties||'';
+  document.getElementById('f-email').value=ins.email||'';
+  document.getElementById('f-phone').value=ins.phone||'';
+  document.getElementById('f-web').value=ins.website||'';
+  document.getElementById('f-note').value=ins.note||'';
+  document.getElementById('f-avatar-url').value=ins.avatarUrl||'';
+  // 顯示現有頭像
+  if(ins.avatarUrl) {
+    document.getElementById('av-img').src=ins.avatarUrl;
+    document.getElementById('av-img').style.display='block';
+    document.getElementById('av-init-txt').style.display='none';
+    document.getElementById('remove-av-btn').classList.add('visible');
+  } else {
+    const nm=ins.name||''; document.getElementById('av-init-txt').textContent=nm?nm[0]:'？';
+  }
+  document.getElementById('form-overlay').classList.add('open');
+};
+
+window.saveInstructor = async () => {
+  const id   = document.getElementById('f-id').value;
+  const name = document.getElementById('f-name').value.trim();
+  if(!name) { toast('請填寫講師姓名','err'); return; }
+
+  const saveBtn = document.getElementById('save-btn');
+  saveBtn.disabled=true; saveBtn.textContent='⏳ 儲存中…';
+
+  try {
+    let avatarUrl  = document.getElementById('f-avatar-url').value || '';
+    let avatarPath = '';
+
+    // 若有選新圖，先上傳
+    if(uploadFile) {
+      setStatus('上傳頭像中…','');
+      const tempId = id || `tmp_${Date.now()}`;
+      const result = await uploadAvatar(uploadFile, tempId);
+      avatarUrl  = result.url;
+      avatarPath = result.path;
+      setStatus('✔ 頭像上傳完成','ok');
+    } else {
+      // 保留舊的 path
+      const existing = allData.find(i=>i.id===id);
+      avatarPath = existing?.avatarPath || '';
+    }
+
+    const data = {
+      name,
+      city:         document.getElementById('f-city').value,
+      title:        document.getElementById('f-title').value.trim(),
+      organization: document.getElementById('f-org').value.trim(),
+      specialties:  document.getElementById('f-spec').value.trim(),
+      email:        document.getElementById('f-email').value.trim(),
+      phone:        document.getElementById('f-phone').value.trim(),
+      website:      document.getElementById('f-web').value.trim(),
+      note:         document.getElementById('f-note').value.trim(),
+      avatarUrl,
+      avatarPath,
+      updatedAt: new Date().toISOString(),
+    };
+
+    if(id) {
+      await set(ref(db,`instructors/${id}`), data);
+      toast('✅ 資料已更新','ok');
+    } else {
+      data.createdAt = new Date().toISOString();
+      const newRef = await push(ref(db,'instructors'), data);
+      // 若有頭像、且路徑含 tmp，重命名（實務上 Firebase Storage path 已固定，可忽略）
+      toast('✅ 新增成功','ok');
+    }
+    closeModal();
+  } catch(e) {
+    toast('❌ 儲存失敗：'+e.message,'err');
+    setStatus('上傳失敗','err');
+  } finally {
+    saveBtn.disabled=false; saveBtn.textContent='💾 儲存';
+  }
+};
+
+/* ══════════════ DELETE ══════════════ */
+window.askDel = (id,name,avatarPath) => {
+  delId=id; delAvatar=avatarPath;
+  document.getElementById('del-name').textContent=name;
+  document.getElementById('del-overlay').classList.add('open');
+};
+window.closeDel=()=>{ document.getElementById('del-overlay').classList.remove('open'); delId=null; };
+window.doDelete=async()=>{
+  if(!delId) return;
+  try {
+    // 同步刪除 Storage 頭像
+    if(delAvatar) {
+      try { await deleteObject(sRef(storage,delAvatar)); } catch(e) { /* 不阻塞 */ }
+    }
+    await remove(ref(db,`instructors/${delId}`));
+    toast('🗑 已刪除','ok'); closeDel();
+  } catch(e){ toast('❌ 刪除失敗','err'); }
+};
+
+/* ══════════════ NAV ══════════════ */
+window.showPage=page=>{
+  document.getElementById('page-dashboard').style.display   =page==='dashboard'  ?'':'none';
+  document.getElementById('page-instructors').style.display =page==='instructors'?'':'none';
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    b.classList.toggle('active',
+      (page==='dashboard'   && b.textContent.includes('儀表板'))||
+      (page==='instructors' && b.textContent.includes('講師管理'))
+    );
+  });
+  const titles={dashboard:'儀表板',instructors:'講師管理'};
+  document.getElementById('page-title').textContent=titles[page]||'';
+};
+
+/* ══════════════ TOAST ══════════════ */
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`; el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+window.showToast=toast;
+</script>
+</body>
+</html>
