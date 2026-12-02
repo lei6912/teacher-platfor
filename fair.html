@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>園遊會預購取餐查詢</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f1f5f2;--card:#fff;--ink:#18271f;--mute:#5d6e64;--line:#d3ddd6;--accent:#14532d;--onaccent:#fff;--tag:#f2b632;--ontag:#2b1d00;--done:#e3eee7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#17251d;--ink:#e8f0ea;--mute:#9db0a4;--line:#2b3d32;--accent:#7fd4a0;--onaccent:#0b1f13;--tag:#f2b632;--ontag:#2b1d00;--done:#1c3026}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#17251d;--ink:#e8f0ea;--mute:#9db0a4;--line:#2b3d32;--accent:#7fd4a0;--onaccent:#0b1f13;--tag:#f2b632;--ontag:#2b1d00;--done:#1c3026}
+html{height:100%}*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;font-weight:900;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);margin:0 0 20px}
+h2{font-size:1rem;margin:0 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font:inherit;font-weight:500;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.q{margin-bottom:20px}.row{display:flex;gap:8px}
+#code{flex:1;min-width:0;font:inherit;font-size:1.2rem;letter-spacing:.3em;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.go{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:700}
+.err{color:#b3261e;margin:6px 0 0;min-height:1.4em}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
+.sum b{font-size:1.35rem}.sum span{color:var(--mute)}
+.booth{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:52px 1fr;gap:12px}
+.booth.done{background:var(--done);opacity:.8}
+.no{width:52px;height:52px;border-radius:12px;background:var(--tag);color:var(--ontag);font-weight:900;font-size:1.5rem;display:grid;place-items:center}
+.name{font-weight:700}.loc{color:var(--mute);font-size:.9rem}
+ul{list-style:none;margin:8px 0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px dashed var(--line)}
+li span:last-child{white-space:nowrap;color:var(--mute)}
+.done li span:first-child,.done .name{text-decoration:line-through}
+label.got{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;padding:6px 0}
+label.got input{width:24px;height:24px;accent-color:var(--accent)}
+.note{color:var(--mute);font-size:.9rem;margin-top:20px}
+.empty{padding:28px 0;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>園遊會預購取餐查詢</h1>
+<p class="sub">12/19 園遊會・輸入訂購人手機後三碼，查看要到哪些攤位取餐</p>
+<form id="f" class="q"><label for="code"><h2>訂購人手機後三碼</h2></label><div class="row"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="例如 123"><button class="chip go" type="submit">查詢</button></div><p class="err" id="err" role="alert"></p></form>
+<div id="out"><p class="empty">請輸入手機後三碼後查詢。</p></div>
+<p class="note">取到餐點後請勾選「已領取」，方便自己核對。勾選紀錄只存在這支手機（或這個瀏覽器）。</p>
+</main>
+<script>
+var BOOTH={1:"國一仁-香煎盒太吉",2:"老師攤位-喜金耶斜槓小農好物",3:"高一仁-支持師父的孩子",4:"老師攤位-手作飽衛戰",5:"高二仁-很二的仁",6:"老師攤位-食農好味",7:"國三仁-三滴入魂",8:"老師攤位-職人手作坊",9:"老師攤位-QQ手作研究室",10:"老師攤位-鮮奶圓圓寫春聯",11:"高三忠-滿級分茶鋪",12:"老師攤位-好咖手沖咖啡",16:"素食小夜市-凰Y瑪蔬食",17:"素食小夜市-裕寺蔬食炸物",18:"素食小夜市-菇燒丸",19:"素食小夜市-愛米堡蔬食",20:"素食小夜市-喬治漢堡"};
+/* 位置圖公布後，在此填入各攤位位置，例如 3:"操場東側" */
+var LOC={};
+var P={"烏殼綠竹筍盒子":[50,1],"檸檬梅子汽泡飲":[30,1],"檸檬愛玉山粉圓/360ml":[40,1],"檸檬愛玉山粉圓/700ml":[70,1],"自製Q梅":[60,2],"原生橄欖":[50,2],"綜合滷味":[110,3],"黑糖仙草奶凍/500ml":[60,3],"黑糖仙草凍/500ml":[40,3],"西西里咖啡(冰)":[130,3],"五穀薑山美人飯":[50,4],"金玉滿堂絲-南瓜包":[60,4],"醃水蘿蔔":[100,4],"脆糖土司條":[40,5],"珍珠蛋捲":[50,5],"冬瓜鮮奶(冰)":[50,5],"冬瓜鮮奶(常溫)":[50,5],"麥茶":[30,5],"辣椒醬(辣)":[150,7],"洛神花醬":[120,7],"紅豆豆花":[40,8],"金芋雙Q紅豆湯":[60,9],"鮮奶粉圓":[50,10],"冰淇淋紅茶":[60,11],"巴斯克蛋糕(抹茶)單片":[70,12],"巴斯克蛋糕(巧克力)單片":[70,12],"巴斯克蛋糕(藍莓)單片":[70,12],"巴斯克蛋糕6吋(巧克力)":[550,12],"伍斯特素牛若捲餅":[90,16],"黑松露猴頭菇素G排捲餅":[90,16],"手工素G排套餐":[160,17],"手工渡菇排套餐":[160,17],"塔香鹹酥G單點":[70,17],"菇燒丸(原味)":[80,18],"菇燒丸(芥末)":[80,18],"菇燒丸(海苔)":[80,18],"大腸包小腸":[80,19],"咔啦雞腿(素)":[70,19],"古巴三明治素漢堡":[70,20],"起司牛排素漢堡":[70,20],"藍帶朱排素漢堡":[70,20]};
+/* 格式:品項*數量,品項*數量 (數量 1 可省略) */
+var S={
+"王言楷":"檸檬愛玉山粉圓/360ml,黑糖仙草凍/500ml,五穀薑山美人飯,冬瓜鮮奶(常溫),紅豆豆花,金芋雙Q紅豆湯,塔香鹹酥G單點,起司牛排素漢堡,藍帶朱排素漢堡",
+"江承曄":"綜合滷味,五穀薑山美人飯*2,黑松露猴頭菇素G排捲餅,藍帶朱排素漢堡",
+"李承亮":"檸檬梅子汽泡飲,綜合滷味,黑糖仙草凍/500ml,巴斯克蛋糕6吋(巧克力),塔香鹹酥G單點,大腸包小腸,咔啦雞腿(素),起司牛排素漢堡",
+"李冠謙":"黑糖仙草奶凍/500ml,五穀薑山美人飯,紅豆豆花*2,伍斯特素牛若捲餅,塔香鹹酥G單點,起司牛排素漢堡",
+"林智燈":"黑糖仙草奶凍/500ml,黑糖仙草凍/500ml,金玉滿堂絲-南瓜包,醃水蘿蔔,脆糖土司條,紅豆豆花*2,金芋雙Q紅豆湯,鮮奶粉圓,手工素G排套餐,塔香鹹酥G單點,咔啦雞腿(素)",
+"張紘睿":"黑松露猴頭菇素G排捲餅,手工渡菇排套餐,菇燒丸(海苔),大腸包小腸,古巴三明治素漢堡",
+"許祐昕":"檸檬梅子汽泡飲*2,原生橄欖,綜合滷味,五穀薑山美人飯,麥茶,巴斯克蛋糕(藍莓)單片,菇燒丸(芥末)",
+"陳柏辰":"烏殼綠竹筍盒子*2,檸檬梅子汽泡飲*2,綜合滷味,冬瓜鮮奶(冰)*2,辣椒醬(辣)*2,洛神花醬*2,冰淇淋紅茶,巴斯克蛋糕(巧克力)單片,巴斯克蛋糕(藍莓)單片,伍斯特素牛若捲餅,黑松露猴頭菇素G排捲餅,手工素G排套餐,菇燒丸(原味),起司牛排素漢堡,藍帶朱排素漢堡",
+"黃宥翔":"檸檬愛玉山粉圓/700ml,綜合滷味,珍珠蛋捲,手工素G排套餐",
+"詹雨澄":"烏殼綠竹筍盒子*3,檸檬愛玉山粉圓/360ml*2,自製Q梅,綜合滷味,黑糖仙草奶凍/500ml,五穀薑山美人飯,金玉滿堂絲-南瓜包,金芋雙Q紅豆湯",
+"賴裕澄":"檸檬梅子汽泡飲*2,西西里咖啡(冰),冰淇淋紅茶*2,巴斯克蛋糕(抹茶)單片,巴斯克蛋糕(巧克力)單片,巴斯克蛋糕(藍莓)單片,塔香鹹酥G單點"};
+var KEY="fair1219-got",got={},cur=null;
+try{got=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){got={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}}
+var chips=document.getElementById("chips"),out=document.getElementById("out");
+var C={"729":"王言楷","055":"江承曄","523":"李承亮","325":"李冠謙","236":"林智燈","007":"張紘睿","779":"許祐昕","032":"陳柏辰","124":"黃宥翔","520":"詹雨澄","083":"賴裕澄"};
+var f=document.getElementById("f"),ci=document.getElementById("code"),er=document.getElementById("err");
+f.onsubmit=function(e){e.preventDefault();var c=ci.value.trim();if(C[c]){er.textContent="";show(C[c]);try{localStorage.setItem(KEY+"-code",c)}catch(x){}}else{er.textContent="查無資料，請確認是訂購時填寫的手機後三碼。";out.innerHTML=""}};
+function show(n){
+  cur=n;
+  
+  var g={},total=0;
+  S[n].split(",").forEach(function(t){var a=t.split("*"),q=+a[1]||1,p=P[a[0]];(g[p[1]]=g[p[1]]||[]).push([a[0],q,p[0]*q]);total+=p[0]*q});
+  var ids=Object.keys(g).map(Number).sort(function(a,b){return a-b});
+  var d=(got[n]||[]).length;
+  var h='<div class="sum"><b>'+n+' 同學</b><span>共 '+ids.length+' 個攤位・已領 <span id="cnt">'+d+'</span> 個</span></div>';
+  ids.forEach(function(i){
+    var on=(got[n]||[]).indexOf(i)>-1;
+    h+='<section class="booth'+(on?' done':'')+'" id="b'+i+'"><div class="no">'+i+'</div><div><div class="name">'+BOOTH[i]+'</div><div class="loc">取餐位置：'+(LOC[i]||"位置圖公布後更新")+'</div><ul>';
+    var sub=0;g[i].forEach(function(x){sub+=x[2];h+='<li><span>'+x[0]+' × '+x[1]+'</span><span>$'+x[2]+'</span></li>'});
+    h+='</ul><label class="got"><input type="checkbox" data-b="'+i+'"'+(on?' checked':'')+'> 已領取</label></div></section>';
+  });
+  h+='<div class="sum"><span>預購總金額</span><b>$'+total.toLocaleString("en-US")+'</b></div>';
+  out.innerHTML=h;
+  Array.prototype.forEach.call(out.querySelectorAll("input"),function(el){el.onchange=function(){
+    var i=+el.dataset.b,l=got[n]||[];
+    l=el.checked?l.concat([i]):l.filter(function(x){return x!==i});
+    got[n]=l;save();
+    document.getElementById("b"+i).classList.toggle("done",el.checked);
+    document.getElementById("cnt").textContent=l.length;
+  }});
+}
+try{var last=localStorage.getItem(KEY+"-code");if(last&&C[last]){ci.value=last;show(C[last])}}catch(e){}
+</script>
+</body>
+</html>
